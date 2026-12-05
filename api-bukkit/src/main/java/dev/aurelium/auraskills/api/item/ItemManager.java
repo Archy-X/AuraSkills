@@ -267,4 +267,15 @@ public interface ItemManager {
      * @return the item, or null if there is no item under this key
      */
     @Nullable ItemStack getRegisteredItem(NamespacedId key);
+
+    /**
+     * Registers a provider for custom items usable in plugin item configurations
+     * using the key: "namespace:id" format, such as in loot or menus. The namespace
+     * will be coerced to all lowercase.
+     *
+     * @param namespace the namespace, such as the name of your plugin. It should be lowercase
+     *                  and cannot contain special characters besides '_' or '-'.
+     * @param provider the provider of an item given its id
+     */
+    void registerExternalItemProvider(String namespace, ExternalItemProvider provider);
 }

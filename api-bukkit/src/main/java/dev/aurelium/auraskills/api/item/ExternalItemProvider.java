@@ -1,4 +1,4 @@
-package dev.aurelium.auraskills.bukkit.item;
+package dev.aurelium.auraskills.api.item;
 
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;

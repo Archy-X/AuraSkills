@@ -1,6 +1,7 @@
 package dev.aurelium.auraskills.bukkit.item;
 
 import dev.aurelium.auraskills.api.config.ConfigNode;
+import dev.aurelium.auraskills.api.item.ExternalItemProvider;
 import dev.aurelium.auraskills.api.item.ItemFilter;
 import dev.aurelium.auraskills.api.item.ItemManager;
 import dev.aurelium.auraskills.api.item.ModifierType;
@@ -22,6 +23,7 @@ import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @SuppressWarnings("deprecation")
@@ -163,7 +165,6 @@ public class ApiItemManager implements ItemManager {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public ItemStack parseItem(ConfigurationNode config) {
         return itemParser.parseItem(config);
     }
@@ -178,7 +179,6 @@ public class ApiItemManager implements ItemManager {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public List<ItemStack> parseMultipleItems(ConfigurationNode config) {
         try {
             return itemParser.parseMultipleItems(config);
@@ -205,5 +205,16 @@ public class ApiItemManager implements ItemManager {
     @Override
     public @Nullable ItemStack getRegisteredItem(NamespacedId key) {
         return plugin.getItemRegistry().getItem(key);
+    }
+
+    @Override
+    public void registerExternalItemProvider(String namespace, ExternalItemProvider provider) {
+        for (char c : namespace.toCharArray()) {
+            if (c == ':' || c == '/') {
+                throw new IllegalArgumentException("Namespace cannot contain " + c);
+            }
+        }
+        namespace = namespace.toLowerCase(Locale.ROOT);
+        plugin.getItemRegistry().registerExternalItemProvider(namespace, provider);
     }
 }
