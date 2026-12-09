@@ -153,8 +153,18 @@ sources:
   reinforced_deepslate:
     block: reinforced_deepslate
     xp: 125.0
+  brittle_ice:
+    block: brittle_ice
+    xp: 0.3
+  icicle:
+    block: icicle
+    xp: 0.3
+  ice_crystal:
+    block: ice_crystal
+    xp: 0.8
 tags:
   mining_luck_applicable:
     - '*'
   speed_mine_applicable:
     - '*'
+file_version: 1

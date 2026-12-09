@@ -47,6 +47,9 @@ sources:
   muddy_mangrove_roots:
     block: muddy_mangrove_roots
     xp: 2.5
+  snow_block:
+    block: snow_block
+    xp: 0.7
 tags:
   excavation_luck_applicable:
     - '*'
@@ -63,3 +66,4 @@ tags:
     - coarse_dirt
     - podzol
     - rooted_dirt
+file_version: 1
