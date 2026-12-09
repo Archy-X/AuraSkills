@@ -1,6 +1,7 @@
 package dev.aurelium.auraskills.bukkit.requirement;
 
 import dev.aurelium.auraskills.bukkit.AuraSkills;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 
 public class BiomeNode extends RequirementNode {
@@ -13,12 +14,15 @@ public class BiomeNode extends RequirementNode {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public boolean check(Player player) {
-        if (!player.getLocation().getBlock().getBiome().toString().equalsIgnoreCase(biome)) {
+        try {
+            NamespacedKey biomeKey = player.getLocation().getBlock().getBiome().getKey();
+
+            return biomeKey.getKey().equalsIgnoreCase(biome) || biomeKey.toString().equalsIgnoreCase(biome);
+        } catch (IllegalStateException ignored) {
             return false;
         }
-
-        return true;
     }
 
 }
