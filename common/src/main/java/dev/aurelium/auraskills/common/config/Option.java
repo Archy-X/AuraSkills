@@ -110,6 +110,7 @@ public enum Option {
     CHECK_BLOCK_REPLACE_ENABLED("check_block_replace.enabled", OptionType.BOOLEAN),
     DISABLE_IN_CREATIVE_MODE("disable_in_creative_mode", OptionType.BOOLEAN),
     ON_DEATH_RESET_SKILLS("on_death.reset_skills", OptionType.BOOLEAN),
+    ON_DEATH_SKILL_LOSS_PERCENT("on_death.skill_loss_percent", OptionType.INT),
     ON_DEATH_RESET_XP("on_death.reset_xp", OptionType.BOOLEAN),
     ON_DEATH_RESET_XP_RATIO("on_death.reset_xp_ratio", OptionType.DOUBLE),
     AUTO_SAVE_ENABLED("auto_save.enabled", OptionType.BOOLEAN),

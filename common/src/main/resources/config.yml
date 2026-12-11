@@ -195,6 +195,7 @@ data_validation:
   correct_over_max_level: false
 on_death:
   reset_skills: false
+  skill_loss_percent: 100
   reset_xp: false
   reset_xp_ratio: 0
 auto_save:
