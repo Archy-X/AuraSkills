@@ -1,7 +1,6 @@
 package dev.aurelium.auraskills.bukkit.region;
 
 import dev.aurelium.auraskills.bukkit.AuraSkills;
-import dev.aurelium.auraskills.common.region.Region;
 import dev.aurelium.auraskills.common.region.RegionCoordinate;
 import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import org.bukkit.Chunk;

@@ -1,5 +1,6 @@
 package dev.aurelium.auraskills.bukkit.menus.shared;
 
+import dev.aurelium.auraskills.api.item.ModifierMenuData;
 import dev.aurelium.auraskills.api.registry.NamespaceIdentified;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.stat.Stat;
@@ -10,7 +11,6 @@ import dev.aurelium.auraskills.api.util.AuraSkillsModifier;
 import dev.aurelium.auraskills.api.util.AuraSkillsModifier.Operation;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.item.BuiltInModifier;
-import dev.aurelium.auraskills.api.item.ModifierMenuData;
 import dev.aurelium.auraskills.bukkit.item.StatModifiers;
 import dev.aurelium.auraskills.bukkit.item.TraitModifiers;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
