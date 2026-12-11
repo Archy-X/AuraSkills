@@ -195,7 +195,6 @@ data_validation:
   correct_over_max_level: false
 on_death:
   reset_skills: false
-  # Percentage of earned levels removed from each skill when reset_skills is enabled.
   skill_loss_percent: 100
   reset_xp: false
   reset_xp_ratio: 0
