@@ -2,6 +2,36 @@
 
 Changelog for versions since 2.0.0.
 
+## 2.4.1
+
+### New Features
+
+- Add 26.4 support
+- Add Brittle Ice, Icicle, and Ice Crystal to Mining sources
+- Add Frostbite to Fighting and Archery sources
+- Add Snow Block to Excavation sources
+- Add option to allow partial skill loss on death
+  - The new `on_death.skill_loss_percent` option removes that percentage of levels on death when `on_death.reset_skills` is enabled
+- Add commands config section to disable or rename commands
+- Make skill reset command work for offline players
+
+### Bug Fixes
+
+- Disable packetevents and ProtocolLib hooks if they throw exceptions
+- Fix concurrency issues with region loading
+- Fix attempted to register task while disabled error in packetevents hook
+- Fix missing offline skins in leaderboard menu
+- Fix biome requirement type not working
+- Fix Revival ability triggering when leaving the end portal
+
+### API Changes
+
+- Add methods to SkillsUser to control reloading stats/traits
+- Add methods to SkillsUser for custom multipliers
+- Support modifier menu items as StatModifier metadata
+- Expose DamageSource in DamageMeta
+- Add registerExternalItemProvider to ItemManager API
+
 ## 2.4.0
 
 ### New Features
