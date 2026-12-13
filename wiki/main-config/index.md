@@ -198,6 +198,7 @@ Jobs income can also be configured per-source in the [sources configuration](../
 `on_death:`
 
 * `reset_skills` - Whether to reset a player's skill levels when they die.
+* `skill_loss_percent` - The percentage of earned levels a player loses in each skill when `reset_skills` is enabled. Only levels above the starting level count, and the loss rounds down. For example, setting this to `50` removes 3 of 7 earned levels. The default (`100`) resets each skill to its starting level.
 * `reset_xp` - Whether to reset a player's XP in their current skill levels when they die. Skill levels are not changed.
 * `reset_xp_ratio` - The ratio of the player's current XP that should remain after death if `reset_xp` is enabled. A value of `0.4` will removed 60% of the player's current XP in each skill, so 40% of their XP will remain.
 
