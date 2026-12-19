@@ -334,7 +334,7 @@ commands:
     logs:
       header: "<gray>Registro Anti-AFK di <red>{player} <gray>({count} totale) <dark_gray>| <gray>Pagina {page}/{total_pages}:"
       entry: "<gray>{timestamp} - {message}"
-      desc: Show anti-AFK logs for a given player.
+      desc: Mostra i log anti-AFK di un determinato giocatore.
   armor:
     modifier:
       add:
@@ -622,7 +622,7 @@ commands:
       set: "<gray>Abilità <aqua>{skill} <gray>imposatata al livello <aqua>{level} <gray>per il giocatore <gold>{player}"
       desc: Imposta un'abilità specifica a un livello per un giocatore.
     reset:
-      no_data: This player has no skill data or was already reset.
+      no_data: Questo giocatore non ha dati sulle abilità o è già stato resettato.
       desc: Ripristina tutte le abilità o un'abilità specifica al livello iniziale per un giocatore.
     at_least: "<yellow>Il livello deve essere almeno {level}!"
   skills:
