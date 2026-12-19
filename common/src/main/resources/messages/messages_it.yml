@@ -121,7 +121,7 @@ abilities:
     info: "{value}% Possibilità Perforazione"
   stun:
     name: Stordimento
-    desc: "{value}% possibilità di diminuire la velocità del nemico del 20% per 2 secondi."
+    desc: "{value}% possibilità di diminuire la velocità del nemico del {reduction_percent}% per 2 secondi."
     info: "{value}% Possibilità Stordimento"
   shielding:
     name: Schermatura
