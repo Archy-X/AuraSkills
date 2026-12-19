@@ -2,6 +2,16 @@
 
 Changelog for versions since 2.0.0.
 
+## 2.4.2
+
+### Changes
+
+- Update Italian messages
+
+### Bug Fixes
+
+- Remove debug message that looked like an error
+
 ## 2.4.1
 
 ### New Features
