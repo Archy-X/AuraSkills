@@ -104,13 +104,13 @@ abilities:
     desc: "{value}% Більший шанс отримати рідкісний лут від викопування."
     info: "+{value}% Епічного луту"
   retrieval:
-    name: Retrieval
+    name: Відновлення
     desc: "Arrows you miss will be instantly retrieved after {time}s up to {value} blocks away."
     info: "{value} Distance"
   archer:
     name: Лучник
     desc: "Отримати {value}% більше XP Завдяки луку."
-    info: "+{value}% XP"
+    info: "+{value}% ХР"
   bow_master:
     name: Майстер луку
     desc: "Наносьте {value}% більше шкоди від лука."
@@ -130,7 +130,7 @@ abilities:
   defender:
     name: Захисник
     desc: "Заробляй на {value}% більше XP під час шахисту."
-    info: "+{value}% XP"
+    info: "+{value}% ХР"
   mob_master:
     name: Майстер мобів
     desc: "Зменшує вхідну шкоду від мобів на {value}%"
@@ -144,7 +144,7 @@ abilities:
     desc: "{value}% шанс заперечити шкідливе ефект зілля від застосування."
     info: "{value}% Не отримати дебаф"
   parry:
-    name: Parry
+    name: Захист
     desc: "Missing a sword swing within {time}s before being hit reduces damage by {value}% and cancels knockback."
     info: "{value}% Dmg Reduction"
     parried: "<red>Attack parried"
@@ -334,7 +334,7 @@ commands:
     logs:
       header: "<gray>Anti-AFK logs for <red>{player} <gray>({count} total) <dark_gray>| <gray>Page {page}/{total_pages}:"
       entry: "<gray>{timestamp} - {message}"
-      desc: Показ Анти-AFK логів для певного гравця.
+      desc: Показ Анти-АФК логів для певного гравця.
   armor:
     modifier:
       add:
@@ -514,17 +514,17 @@ commands:
   lang:
     set: "<gray>Мова встановлена на <aqua>{lang}"
     not_found: "<yellow>Мова не знайдена!"
-    desc: Changes your player language.
+    desc: Змінює мову гравцю.
   mana:
     display: "<white>Ваша {mana_unit}: <aqua>{current}/{max}"
     display_other: "<white>{mana_unit} з {player}: <aqua>{current}/{max}"
     desc: Display your or another player's current and max mana
     add:
       added: "<gray>Added <aqua>{amount} {mana_unit} <gray>to player <gold>{player}"
-      desc: Adds mana to a player
+      desc: Додає ману гравцю
     remove:
       removed: "<gray>Removed <aqua>{amount} {mana_unit} <gray>from player <gold>{player}"
-      desc: Removes mana from a player
+      desc: Прибирає ману у гравця
     set:
       set: "<gray>Set player <gold>{player} <gray>to <aqua>{amount} {mana_unit}"
       desc: Sets the mana of a player
@@ -582,11 +582,11 @@ commands:
     load:
       confirm: "<red>Loading a preset will override your config files! The following files will be affected <gray>(<aqua>Appended<gray>, <yellow>Merged<gray>, <red>Replaced<gray>, <dark_red>Deleted<gray>): {entries} <red>This action cannot be undone, manually backup any files needed. Type the command again to confirm."
       loaded: Successfully loaded preset {name}, restart the server now.
-      created: Created files
-      modified: Modified files
-      replaced: Replaced files
-      deleted: Deleted files
-      skipped: Skipped files
+      created: Створені файли
+      modified: Модифіковані файли
+      replaced: Переміщені файли
+      deleted: Видалені файли
+      skipped: Пропущені файли
       desc: Loads a configuration preset from the presets folder.
   profile:
     skills:
@@ -679,7 +679,7 @@ commands:
 leveler:
   level_up: "{skill} Level Up"
   skill_level_up: Skill Level Up
-  rewards: Rewards
+  rewards: Нагороди
   ability_unlock: Ability Unlock
   ability_level_up: Ability Level Up
   mana_ability_unlock: Mana Ability Unlock
@@ -687,29 +687,29 @@ leveler:
   unclaimed_item: "<red>You have unclaimed items because your inventory was full, use <yellow>/skills claimitems <red>to claim them"
 menus:
   common:
-    close: "Close"
-    level: "Level"
-    progress_to_level: "Progress to Level"
-    max_level: "MAX LEVEL"
+    close: "Закрити"
+    level: "Рівень"
+    progress_to_level: "Прогрес до рівня"
+    max_level: "МАКСИМАЛЬНИЙ РІВЕНЬ"
     ability_levels: "Ability Levels"
     stats_leveled: "Stats Leveled"
     mana_ability: "Mana Ability"
     duration: "Duration"
     mana_cost: "Mana Cost"
     cooldown: "Cooldown"
-    damage: "Damage"
+    damage: "Шкода"
     max_mana_cost: "Max Mana Cost"
-    attack_speed: "Attack Speed"
-    back: "Go Back"
+    attack_speed: "Швидкість атаки"
+    back: "Назад"
     back_click: "Back to {menu_name} Menu"
-    unlocked: "UNLOCKED"
-    in_progress: "IN PROGRESS"
-    locked: "LOCKED"
-    your_level: "Your Level"
-    next_page: "Next Page"
-    next_page_click: "Click to go to next page"
-    previous_page: "Previous Page"
-    previous_page_click: "Click to go to previous page"
+    unlocked: "РОЗБЛОКОВАНО"
+    in_progress: "В ПРОЦЕСІ"
+    locked: "ЗАБЛОКОВАНО"
+    your_level: "Твій рівень"
+    next_page: "Наступна сторінка"
+    next_page_click: "Натисни щоб перейти на наступну сторінку"
+    previous_page: "Минула сторінка"
+    previous_page_click: "Натисни щоб перейти на минулу сторінку"
     trait: "Trait"
     trait_gain: "<1>You gain {color}{level_modifier} {trait_name} <1>trait level per {color}1 {stat_name} <1>stat level."
     trait_level: "Trait Level"
@@ -717,8 +717,8 @@ menus:
     modifiers_additive: "Modifiers (Additive)"
     modifiers_multiplicative: "Modifiers (Multiplicative)"
   skills:
-    skills_title: "Your Skills"
-    your_skills: "Your Skills"
+    skills_title: "Твої навички"
+    your_skills: "Твої навички"
     your_skills_desc: "Upgrade Skills by doing various tasks to unlock valuable stat boosts, abilities, and more!"
     your_skills_hover: "Hover over a Skill for more information!"
     your_skills_click: "Click on a Skill to view level progression!"
