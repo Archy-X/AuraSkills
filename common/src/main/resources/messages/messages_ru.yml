@@ -713,7 +713,7 @@ menus:
     trait: "Trait"
     trait_gain: "<1>You gain {color}{level_modifier} {trait_name} <1>trait level per {color}1 {stat_name} <1>stat level."
     trait_level: "Trait Level"
-    base: "Base"
+    base: "Основа"
     modifiers_additive: "Modifiers (Additive)"
     modifiers_multiplicative: "Modifiers (Multiplicative)"
   skills:
