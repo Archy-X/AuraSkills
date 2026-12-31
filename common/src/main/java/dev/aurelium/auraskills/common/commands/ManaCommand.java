@@ -25,7 +25,18 @@ public class ManaCommand extends BaseCommand {
     @CommandPermission("auraskills.command.mana")
     @Description("%desc_mana")
     public void onMana(CommandIssuer issuer, @Flags("other") @CommandPermission("auraskills.command.mana.other") @Optional User user) {
-        if (issuer.isPlayer()) { // Get issuer's own mana
+        if (user != null) { // Get target player's mana
+            User issuerUser = issuer.isPlayer() ? plugin.getUserManager().getUser(issuer.getUniqueId()) : null;
+            Locale locale = issuerUser != null ? issuerUser.getLocale() : user.getLocale();
+
+            MessageBuilder.create(plugin).locale(locale)
+                    .prefix()
+                    .message(CommandMessage.MANA_DISPLAY_OTHER,
+                            "player", user.getUsername(),
+                            "current", NumberUtil.format1(user.getMana()),
+                            "max", NumberUtil.format1(user.getMaxMana()))
+                    .send(issuer);
+        } else if (issuer.isPlayer()) { // Get issuer's own mana
             // Get the PlayerData of the issuer
             User issuerUser = plugin.getUserManager().getUser(issuer.getUniqueId());
             if (issuerUser == null) return;
@@ -36,16 +47,6 @@ public class ManaCommand extends BaseCommand {
                     .message(CommandMessage.MANA_DISPLAY,
                             "current", NumberUtil.format1(issuerUser.getMana()),
                             "max", NumberUtil.format1(issuerUser.getMaxMana()))
-                    .send(issuer);
-        } else if (user != null) { // Get target player's mana
-            Locale locale = user.getLocale();
-
-            MessageBuilder.create(plugin).locale(locale)
-                    .prefix()
-                    .message(CommandMessage.MANA_DISPLAY_OTHER,
-                            "player", user.getUsername(),
-                            "current", NumberUtil.format1(user.getMana()),
-                            "max", NumberUtil.format1(user.getMaxMana()))
                     .send(issuer);
         } else { // Player not specified
             Locale defLocale = plugin.getDefaultLanguage();
