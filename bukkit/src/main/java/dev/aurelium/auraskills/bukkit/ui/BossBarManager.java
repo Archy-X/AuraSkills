@@ -6,7 +6,6 @@ import dev.aurelium.auraskills.api.skill.Skills;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.hooks.PlaceholderHook;
-import dev.aurelium.auraskills.common.message.MessageProvider;
 import dev.aurelium.auraskills.common.message.type.ActionBarMessage;
 import dev.aurelium.auraskills.common.util.math.BigNumber;
 import dev.aurelium.auraskills.common.util.math.RomanNumber;
@@ -23,6 +22,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -31,12 +31,15 @@ import java.util.concurrent.TimeUnit;
 
 public class BossBarManager implements Listener {
 
+    private static final String[] EMPTY_VALUES = new String[0];
+
     private final Map<UUID, Map<Skill, BossBar>> bossBars;
     private final Map<UUID, Map<Skill, Integer>> currentActions;
     private final Map<UUID, Map<Skill, Integer>> checkCurrentActions;
     private final Map<UUID, BossBar> singleBossBars;
     private final Map<UUID, Integer> singleCurrentActions;
     private final Map<UUID, Integer> singleCheckCurrentActions;
+    private final Map<ActionBarMessage, Map<Locale, BossBarTemplate>> templateCache;
     private String mode;
     private int stayTime;
     private Map<Skill, BossBar.Color> colors;
@@ -46,17 +49,27 @@ public class BossBarManager implements Listener {
     private NumberFormat percentFormat;
     private NumberFormat moneyFormat;
     private final AuraSkills plugin;
-    private final TextFormatter tf = new TextFormatter();
+    private final TextFormatter tf;
     private boolean animateProgress;
 
     public BossBarManager(AuraSkills plugin) {
+        this(plugin, new TextFormatter());
+    }
+
+    BossBarManager(AuraSkills plugin, TextFormatter textFormatter) {
         this.bossBars = new ConcurrentHashMap<>();
         this.currentActions = new ConcurrentHashMap<>();
         this.plugin = plugin;
+        this.tf = textFormatter;
         this.singleBossBars = new ConcurrentHashMap<>();
         this.singleCurrentActions = new ConcurrentHashMap<>();
         this.checkCurrentActions = new ConcurrentHashMap<>();
         this.singleCheckCurrentActions = new ConcurrentHashMap<>();
+        this.templateCache = new EnumMap<>(ActionBarMessage.class);
+        this.templateCache.put(ActionBarMessage.BOSS_BAR_XP, new ConcurrentHashMap<>());
+        this.templateCache.put(ActionBarMessage.BOSS_BAR_MAXED, new ConcurrentHashMap<>());
+        this.templateCache.put(ActionBarMessage.BOSS_BAR_INCOME, new ConcurrentHashMap<>());
+        this.templateCache.put(ActionBarMessage.BOSS_BAR_INCOME_MAXED, new ConcurrentHashMap<>());
         loadNumberFormats();
         this.animateProgress = plugin.configBoolean(Option.BOSS_BAR_ANIMATE_PROGRESS);
     }
@@ -137,6 +150,13 @@ public class BossBarManager implements Listener {
         }
         bossBars.clear();
         singleBossBars.clear();
+        clearTemplateCache();
+    }
+
+    void clearTemplateCache() {
+        for (Map<Locale, BossBarTemplate> cache : templateCache.values()) {
+            cache.clear();
+        }
     }
 
     public void sendBossBar(Player player, Skill skill, double currentXp, double levelXp, double xpGained, int level, boolean maxed, double income) {
@@ -159,7 +179,7 @@ public class BossBarManager implements Listener {
             if (!bossBars.containsKey(playerId)) bossBars.put(playerId, new ConcurrentHashMap<>());
             bossBar = bossBars.get(playerId).get(skill);
         }
-        String text = getBossBarText(player, skill, currentXp, (long) levelXp, xpGained, level, maxed, income, plugin.getLocale(player));
+        Component name = getBossBarName(player, skill, currentXp, (long) levelXp, xpGained, level, maxed, income, plugin.getLocale(player));
         // Calculate xp progress
         float progressNew = (float) (currentXp / levelXp);
         progressNew = Math.min(progressNew, 1.0f);
@@ -176,10 +196,10 @@ public class BossBarManager implements Listener {
             if (!Float.isFinite(progressOld)) {
                 progressOld = 1.0f;
             }
-            bossBar = handleNewBossBar(player, skill, progressOld, progressNew, text);
+            bossBar = handleNewBossBar(player, skill, progressOld, progressNew, name);
         } else {
             // Use existing one
-            handleExistingBossBar(bossBar, player, skill, progressNew, text);
+            handleExistingBossBar(bossBar, player, skill, progressNew, name);
         }
         // Increment current action
         if (mode.equals("single")) {
@@ -190,11 +210,9 @@ public class BossBarManager implements Listener {
         scheduleHide(playerId, skill, bossBar); // Schedule tasks to hide the boss bar
     }
 
-    private BossBar handleNewBossBar(Player player, Skill skill, float progressOld, float progressNew, String text) {
+    private BossBar handleNewBossBar(Player player, Skill skill, float progressOld, float progressNew, Component name) {
         BossBar.Color color = getColor(skill);
         BossBar.Overlay overlay = getOverlay(skill);
-
-        Component name = tf.toComponent(text);
 
         BossBar bossBar = BossBar.bossBar(name, progressOld, color, overlay);
         if (!animateProgress) {  // If the config option is disabled, immediately show new progress
@@ -213,9 +231,7 @@ public class BossBarManager implements Listener {
         return bossBar;
     }
 
-    private void handleExistingBossBar(BossBar bossBar, Player player, Skill skill, float progress, String text) {
-        Component name = tf.toComponent(text);
-
+    private void handleExistingBossBar(BossBar bossBar, Player player, Skill skill, float progress, Component name) {
         if (!animateProgress) {  // Update boss bar progress immediately
             bossBar.progress(progress);
         } else {  // Update progress later, so the player sees the animation from previous progress (from reused boss bar) to new
@@ -227,13 +243,79 @@ public class BossBarManager implements Listener {
         AdventureUtil.showBossBar(player, bossBar, plugin.getAudiences());
     }
 
-    private String getBossBarText(Player player, Skill skill, double currentXp, long levelXp, double xpGained, int level, boolean maxed, double income, Locale locale) {
-        String bossBarText;
-        String currentXpText = getCurrentXpText(currentXp);
-        MessageProvider provider = plugin.getMessageProvider();
+    Component getBossBarName(Player player, Skill skill, double currentXp, long levelXp, double xpGained, int level, boolean maxed, double income, Locale locale) {
+        ActionBarMessage key;
         if (!maxed) {
-            ActionBarMessage key = income > 0 ? ActionBarMessage.BOSS_BAR_INCOME : ActionBarMessage.BOSS_BAR_XP;
-            bossBarText = setPlaceholders(player, TextUtil.replace(provider.getRaw(key, locale),
+            key = income > 0 ? ActionBarMessage.BOSS_BAR_INCOME : ActionBarMessage.BOSS_BAR_XP;
+        } else {
+            key = income > 0 ? ActionBarMessage.BOSS_BAR_INCOME_MAXED : ActionBarMessage.BOSS_BAR_MAXED;
+        }
+
+        String raw = plugin.getMessageProvider().getRaw(key, locale);
+        BossBarTemplate template = getTemplate(key, locale, raw, maxed);
+
+        boolean papiActive = plugin.configBoolean(Option.BOSS_BAR_PLACEHOLDER_API)
+                && plugin.getHookManager().isRegistered(PlaceholderHook.class);
+
+        if (template.isFallback() || (papiActive && template.hasPapiSyntax())) {
+            return tf.toComponent(formatBossBarText(player, skill, currentXp, levelXp, xpGained, level, maxed, income, locale, raw));
+        }
+
+        if (!template.isDynamic()) {
+            return template.render(EMPTY_VALUES);
+        }
+
+        String[] values = resolvePlaceholderValues(template, skill, currentXp, levelXp, xpGained, level, income, locale);
+        for (String value : values) {
+            if (value != null && BossBarTemplate.containsSpecialChars(value, papiActive)) {
+                return tf.toComponent(formatBossBarText(player, skill, currentXp, levelXp, xpGained, level, maxed, income, locale, raw));
+            }
+        }
+
+        return template.render(values);
+    }
+
+    private BossBarTemplate getTemplate(ActionBarMessage key, Locale locale, String raw, boolean maxed) {
+        Map<Locale, BossBarTemplate> cache = templateCache.get(key);
+        BossBarTemplate cached = cache.get(locale);
+        if (cached != null && (cached.raw() == raw || cached.raw().equals(raw))) {
+            return cached;
+        }
+        BossBarTemplate compiled = BossBarTemplate.compile(raw, maxed, tf);
+        cache.put(locale, compiled);
+        return compiled;
+    }
+
+    private String[] resolvePlaceholderValues(BossBarTemplate template, Skill skill, double currentXp, long levelXp, double xpGained, int level, double income, Locale locale) {
+        String[] values = new String[BossBarTemplate.Placeholder.VALUES.length];
+        if (template.uses(BossBarTemplate.Placeholder.SKILL)) {
+            values[BossBarTemplate.Placeholder.SKILL.ordinal()] = skill.getDisplayName(locale, false);
+        }
+        if (template.uses(BossBarTemplate.Placeholder.LEVEL)) {
+            values[BossBarTemplate.Placeholder.LEVEL.ordinal()] = RomanNumber.toRoman(level, plugin);
+        }
+        if (template.uses(BossBarTemplate.Placeholder.CURRENT_XP)) {
+            values[BossBarTemplate.Placeholder.CURRENT_XP.ordinal()] = getCurrentXpText(currentXp);
+        }
+        if (template.uses(BossBarTemplate.Placeholder.LEVEL_XP)) {
+            values[BossBarTemplate.Placeholder.LEVEL_XP.ordinal()] = getLevelXpText(levelXp);
+        }
+        if (template.uses(BossBarTemplate.Placeholder.PERCENT)) {
+            values[BossBarTemplate.Placeholder.PERCENT.ordinal()] = percentFormat.format(currentXp / (double) levelXp * 100);
+        }
+        if (template.uses(BossBarTemplate.Placeholder.XP_GAINED)) {
+            values[BossBarTemplate.Placeholder.XP_GAINED.ordinal()] = xpGained > 0 ? "+" + xpFormat.format(xpGained) : xpFormat.format(xpGained);
+        }
+        if (template.uses(BossBarTemplate.Placeholder.INCOME)) {
+            values[BossBarTemplate.Placeholder.INCOME.ordinal()] = moneyFormat.format(income);
+        }
+        return values;
+    }
+
+    private String formatBossBarText(Player player, Skill skill, double currentXp, long levelXp, double xpGained, int level, boolean maxed, double income, Locale locale, String raw) {
+        String currentXpText = getCurrentXpText(currentXp);
+        if (!maxed) {
+            return setPlaceholders(player, TextUtil.replace(raw,
                     "{skill}", skill.getDisplayName(locale, false),
                     "{level}", RomanNumber.toRoman(level, plugin),
                     "{current_xp}", currentXpText,
@@ -242,15 +324,13 @@ public class BossBarManager implements Listener {
                     "{xp_gained}", xpGained > 0 ? "+" + xpFormat.format(xpGained) : xpFormat.format(xpGained),
                     "{income}", moneyFormat.format(income)));
         } else {
-            ActionBarMessage key = income > 0 ? ActionBarMessage.BOSS_BAR_INCOME_MAXED : ActionBarMessage.BOSS_BAR_MAXED;
-            bossBarText = setPlaceholders(player, TextUtil.replace(provider.getRaw(key, locale),
+            return setPlaceholders(player, TextUtil.replace(raw,
                     "{skill}", skill.getDisplayName(locale, false),
                     "{level}", RomanNumber.toRoman(level, plugin),
                     "{current_xp}", currentXpText,
                     "{xp_gained}", xpGained > 0 ? "+" + xpFormat.format(xpGained) : xpFormat.format(xpGained),
                     "{income}", moneyFormat.format(income)));
         }
-        return bossBarText;
     }
 
     private String getLevelXpText(long levelXp) {
